@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { CSSProperties, ReactNode, useState } from 'react';
-import { Popover } from './Popover';
+import { CSSProperties, ReactNode, useEffect, useRef, useState } from 'react';
+import { Popover, type PopoverAnchor } from './Popover';
 import { Button } from '../Button';
 import { Surface } from '../Surface';
 import { cssVar } from '../../tokens';
@@ -108,7 +108,13 @@ export const OneAtATime: Story = {
 /** It closes when its trigger scrolls out of view. */
 export const ClosesWhenTriggerLeaves: Story = {
   render: () => (
-    <div style={{ height: '200px', overflow: 'auto', border: `${cssVar('border-width')} dashed ${cssVar('border-hairline')}` }}>
+    <div
+      style={{
+        height: '200px',
+        overflow: 'auto',
+        border: `${cssVar('border-width')} dashed ${cssVar('border-hairline')}`,
+      }}
+    >
       <div style={{ padding: cssVar('sp-4') }}>
         <SharePopover />
       </div>
@@ -126,4 +132,72 @@ export const FromInverseSurface: Story = {
       <SharePopover />
     </Surface>
   ),
+};
+
+// A link that wraps has a rect per line; the card stands by the one with the caret
+const lineOfCaret = (link: HTMLAnchorElement): PopoverAnchor => ({
+  contextElement: link,
+  getBoundingClientRect: () => {
+    const lines = [...link.getClientRects()];
+    const range = document.getSelection()?.rangeCount ? document.getSelection()?.getRangeAt(0) : undefined;
+    const caret = range?.getClientRects()[0];
+    const middle = caret ? caret.top + caret.height / 2 : 0;
+
+    return (
+      lines.find((line) => line.top <= middle && middle <= line.bottom) ?? lines[0] ?? link.getBoundingClientRect()
+    );
+  },
+});
+
+function LinkInText() {
+  const textRef = useRef<HTMLDivElement | null>(null);
+  const [link, setLink] = useState<HTMLAnchorElement | null>(null);
+
+  // The caret in a link shows its card; out of it, the card goes
+  useEffect(() => {
+    const onSelection = () => {
+      const node = document.getSelection()?.anchorNode;
+      const element = node instanceof Element ? node : node?.parentElement;
+      const found = element?.closest('a');
+
+      setLink(found && textRef.current?.contains(found) ? found : null);
+    };
+
+    document.addEventListener('selectionchange', onSelection);
+
+    return () => document.removeEventListener('selectionchange', onSelection);
+  }, []);
+
+  return (
+    <>
+      <div
+        ref={textRef}
+        contentEditable
+        suppressContentEditableWarning
+        style={{ maxWidth: '480px', padding: cssVar('sp-3'), outline: 'none' }}
+      >
+        The release notes are in <a href="#notes">the changelog</a>; the open questions are on{' '}
+        <a href="#board">the Q3 board</a>. Put the caret into a link, or move it there with the arrows.
+      </div>
+      <Popover
+        aria-label="Link"
+        open={!!link}
+        onOpenChange={(open) => !open && setLink(null)}
+        anchor={() => link && lineOfCaret(link)}
+        keepOpenWithin={() => textRef.current}
+        autoFocus={false}
+      >
+        <a href={link?.getAttribute('href') ?? undefined}>{link?.textContent}</a>
+      </Popover>
+    </>
+  );
+}
+
+/**
+ * Without a trigger: it stands by an anchor — here a link in editable text —
+ * and opens without taking focus, so typing goes on. It follows the caret to
+ * the next link and closes when the caret leaves the links.
+ */
+export const AnchoredToText: Story = {
+  render: () => <LinkInText />,
 };
