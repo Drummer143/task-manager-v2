@@ -419,6 +419,36 @@ describe('Popover · anchored', () => {
     expect(onOpenChange).toHaveBeenLastCalledWith(false);
   });
 
+  it('keeps following the anchor it has now — not the one it opened by', async () => {
+    const first = document.createElement('a');
+    const second = document.createElement('a');
+    document.body.append(first, second);
+    onTestFinished(() => second.remove());
+    const asked = vi.spyOn(first, 'getBoundingClientRect');
+    const { rerender } = render(
+      <Popover aria-label="Link" open anchor={() => first} autoFocus={false}>
+        Card
+      </Popover>,
+    );
+    await screen.findByRole('dialog', { name: 'Link' });
+
+    // The editor draws the link anew: another element, the old one gone
+    rerender(
+      <Popover aria-label="Link" open anchor={() => second} autoFocus={false}>
+        Card
+      </Popover>,
+    );
+    first.remove();
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    asked.mockClear();
+    const now = vi.spyOn(second, 'getBoundingClientRect');
+
+    // Zag's own follow-up: the window resizes
+    act(() => window.dispatchEvent(new Event('resize')));
+    await waitFor(() => expect(now).toHaveBeenCalled());
+    expect(asked).not.toHaveBeenCalled();
+  });
+
   it('closes when its anchor scrolls out of view', async () => {
     const observed: Element[] = [];
     let report: ((entries: Array<{ isIntersecting: boolean }>) => void) | undefined;

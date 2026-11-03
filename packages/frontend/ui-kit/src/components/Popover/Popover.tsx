@@ -1,4 +1,4 @@
-import React, { cloneElement, isValidElement, useEffect, useEffectEvent, useId, useRef } from 'react';
+import React, { cloneElement, isValidElement, useEffect, useEffectEvent, useId, useLayoutEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import * as popover from '@zag-js/popover';
 import { mergeProps, normalizeProps, useMachine } from '@zag-js/react';
@@ -88,6 +88,18 @@ export const Popover: React.FC<PopoverProps> = ({
   const messages = useMessages();
   const contentRef = useRef<HTMLDivElement | null>(null);
 
+  // Zag keeps the functions it got on open for as long as the popover is open
+  // (its autoUpdate, the outside-click layer); they read the latest ones here.
+  // Else a re-rendered anchor — a link the editor drew anew — is asked of its
+  // old, detached element, and the popover jumps to the corner.
+  const latest = useRef({ anchor, keepOpenWithin });
+
+  useLayoutEffect(() => {
+    latest.current = { anchor, keepOpenWithin };
+  });
+
+  const currentAnchor = () => latest.current.anchor?.() ?? null;
+
   const service = useMachine(popover.machine, {
     id: useId(),
     open,
@@ -96,9 +108,12 @@ export const Popover: React.FC<PopoverProps> = ({
     initialFocusEl: initialFocus ? () => initialFocus.current : undefined,
     autoFocus,
     // The anchor's element counts as inside, as a trigger does
-    persistentElements: keepOpenWithin ? [keepOpenWithin] : anchor ? [() => anchorElement(anchor())] : undefined,
+    persistentElements:
+      keepOpenWithin || anchor
+        ? [() => latest.current.keepOpenWithin?.() ?? anchorElement(currentAnchor())]
+        : undefined,
     positioning: {
-      getAnchorElement: anchor,
+      getAnchorElement: anchor ? currentAnchor : undefined,
       placement: `${side}-${align}`,
       gutter: raw['menu-offset'],
       overflowPadding: raw['overlay-margin'],
@@ -112,7 +127,7 @@ export const Popover: React.FC<PopoverProps> = ({
   const mounted = usePresence(api.open, contentRef);
 
   const getTrigger = () =>
-    anchor ? anchorElement(anchor()) : document.getElementById(api.getTriggerProps().id as string);
+    anchor ? anchorElement(currentAnchor()) : document.getElementById(api.getTriggerProps().id as string);
 
   useExclusiveOverlay(api.open, close);
   useCloseWhenDetached(api.open, getTrigger, close, anchor);
