@@ -85,6 +85,16 @@ export interface KitMessages {
   todoPlaceholder: string;
   listPlaceholder: string;
   quotePlaceholder: string;
+
+  /** RTE link card (RTE 2 §07): its name for readers, the actions, the address field and its error. */
+  linkCard: string;
+  linkOpen: string;
+  linkEdit: string;
+  linkRemove: string;
+  linkAddress: string;
+  linkAddressPlaceholder: string;
+  linkApply: string;
+  linkNotAllowed: string;
 }
 
 export const DEFAULT_MESSAGES: KitMessages = {
@@ -138,7 +148,7 @@ export const DEFAULT_MESSAGES: KitMessages = {
   menuFilter: 'Filter',
   menuFilterEmpty: 'Nothing found',
   more: (count) => `${count} more`,
-  
+
   // placeHolder
   pagePlaceholder: 'Start writing, or press / for blocks',
   descriptionPlaceholder: 'Add a description…',
@@ -149,6 +159,15 @@ export const DEFAULT_MESSAGES: KitMessages = {
   todoPlaceholder: 'To-do',
   listPlaceholder: 'List',
   quotePlaceholder: 'Quote',
+
+  linkCard: 'Link',
+  linkOpen: 'Open link',
+  linkEdit: 'Edit link',
+  linkRemove: 'Remove link',
+  linkAddress: 'Link address',
+  linkAddressPlaceholder: 'Paste a link or type an address',
+  linkApply: 'Apply',
+  linkNotAllowed: 'Only http, https and mailto links are allowed',
 };
 
 export const MessagesContext = createContext<KitMessages>(DEFAULT_MESSAGES);

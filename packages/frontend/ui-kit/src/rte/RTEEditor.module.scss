@@ -334,3 +334,24 @@
 .vr-doc blockquote > p:global(.is-empty)::before {
   content: var(--_ph-quote);
 }
+
+// bold
+.vr-doc strong {
+  font-weight: var(--weight-strong);
+}
+
+// italic
+.vr-doc em {
+  font-style: italic;
+}
+
+// strike
+.vr-doc s {
+  text-decoration: line-through;
+  text-decoration-thickness: var(--border-width);
+  text-decoration-color: currentColor;
+}
+
+.link-popover {
+  background: var(--link-active-bg);
+}

@@ -184,6 +184,8 @@
   --code-keyword: var(--c-accent-700);
   --code-string: var(--c-success-700);
   --code-comment: var(--c-n-600);
+
+  --link-active-bg: color-mix(in srgb, var(--c-accent) 12%, transparent);
 }
 
 /* DARK set. Today: inverse surfaces. Tomorrow: also the dark theme (see above). */
@@ -275,6 +277,8 @@
   --code-keyword: var(--c-accent-300);
   --code-string: var(--c-success-300);
   --code-comment: var(--c-n-400);
+
+  --link-active-bg: color-mix(in srgb, var(--c-accent-300) 16%, transparent);
 }
 
 /* A surface paints itself. :where() keeps specificity at zero, so a place's own

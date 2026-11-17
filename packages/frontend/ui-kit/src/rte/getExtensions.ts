@@ -18,6 +18,11 @@ import { RTEContext } from './types';
 import styles from './RTEEditor.module.scss';
 import { ListDepth } from './extensions/listDepth';
 import { KitMessages } from '../messages';
+import { Bold } from '@tiptap/extension-bold';
+import { Italic } from '@tiptap/extension-italic';
+import { Strike } from '@tiptap/extension-strike';
+import { LinkPopover } from './extensions/linkPopover';
+import { normalizeHref } from './utils/normalizeHref';
 
 const LIST_ITEMS = new Set(['listItem', 'taskItem']);
 
@@ -67,8 +72,16 @@ export const getExtensions = (context: RTEContext, messages: KitMessages) => [
   ...(context === 'comment' ? [] : [HorizontalRule]),
   HardBreak,
 
-  Code,
-  Link,
+  Code.extend({
+    priority: 600,
+  }),
+  Link.configure({
+    openOnClick: false,
+    isAllowedUri: (uri) => normalizeHref(uri) !== null,
+  }).extend({
+    priority: 1000,
+  }),
+  LinkPopover,
 
   Placeholder.configure({
     includeChildren: true,
@@ -100,4 +113,14 @@ export const getExtensions = (context: RTEContext, messages: KitMessages) => [
   // RTE 1a §14: the kit's insertion line. `color: false` leaves the color to the class (an
   // inline one would win); the class is the module's, hashed
   Dropcursor.configure({ color: false, width: 2, class: styles['vr-drop'] }),
+
+  Bold.extend({
+    priority: 900,
+  }),
+
+  Italic.extend({
+    priority: 800,
+  }),
+
+  ...(context === 'comment' ? [] : [Strike.extend({ priority: 700 })]),
 ];

@@ -1,20 +1,22 @@
 import React from 'react';
-import { EditorContent, useEditor } from '@tiptap/react';
+import { Content, EditorContent, useEditor } from '@tiptap/react';
 import styles from './RTEEditor.module.scss';
-
 import { RTEContext } from './types';
 import { getExtensions } from './getExtensions';
 import { useMessages } from '../messages';
+import { LinkEditPopover } from './widgets/LinkEditPopover';
 
 interface RTEEditorProps {
+  content?: Content;
   context?: RTEContext;
 }
 
-const RTEEditor: React.FC<RTEEditorProps> = ({ context = 'page' }) => {
+const RTEEditor: React.FC<RTEEditorProps> = ({ context = 'page', content }) => {
   const messages = useMessages();
 
   const editor = useEditor({
     editable: true,
+    content,
     editorProps: {
       attributes: {
         class: styles['vr-doc'],
@@ -25,7 +27,13 @@ const RTEEditor: React.FC<RTEEditorProps> = ({ context = 'page' }) => {
     extensions: getExtensions(context, messages),
   });
 
-  return <EditorContent editor={editor} />;
+  return (
+    <>
+      <EditorContent editor={editor} />
+
+      <LinkEditPopover editor={editor} />
+    </>
+  );
 };
 
 export default RTEEditor;
