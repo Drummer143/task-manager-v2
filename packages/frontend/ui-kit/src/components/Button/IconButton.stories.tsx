@@ -166,6 +166,27 @@ export const Toolbar: Story = {
   ),
 };
 
+function TogglesDemo() {
+  const [on, setOn] = useState({ bold: true, italic: false, strike: false });
+  const toggle = (key: keyof typeof on) => () => setOn((state) => ({ ...state, [key]: !state[key] }));
+
+  return (
+    <div style={toolbar} role="toolbar" aria-label="Formatting">
+      <IconButton icon={<b>B</b>} label="Bold" keys="mod+b" pressed={on.bold} onClick={toggle('bold')} />
+      <IconButton icon={<i>I</i>} label="Italic" keys="mod+i" pressed={on.italic} onClick={toggle('italic')} />
+      <IconButton icon={<s>S</s>} label="Strike" keys="mod+shift+x" pressed={on.strike} onClick={toggle('strike')} />
+    </div>
+  );
+}
+
+/**
+ * Toggles (`pressed`): on is the pressed look — a neutral fill, not the
+ * accent (RTE 3 §04) — and `aria-pressed` for readers. Click to switch.
+ */
+export const Toggles: Story = {
+  render: () => <TogglesDemo />,
+};
+
 /** In a collapsed sidebar the tooltip goes to the right (spec example). */
 export const CollapsedSidebar: Story = {
   parameters: { layout: 'fullscreen' },

@@ -3,6 +3,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { raw } from '../../tokens';
 import { Button } from './Button';
+import { IconButton } from './IconButton';
 import styles from './Button.module.scss';
 import { KitRoot } from '../KitRoot';
 import { isKeyboardFocus } from '../Tooltip/isKeyboardFocus';
@@ -271,6 +272,41 @@ describe('Button · busy', () => {
     render(<Button>Create task</Button>);
 
     expect(screen.getByRole('button').hasAttribute('aria-busy')).toBe(false);
+  });
+});
+
+describe('Button · pressed', () => {
+  it('is a toggle with pressed: aria-pressed follows it, true or false', () => {
+    const { rerender } = render(<Button pressed>Bold</Button>);
+    const button = screen.getByRole('button', { name: 'Bold' });
+
+    expect(button.getAttribute('aria-pressed')).toBe('true');
+
+    rerender(<Button pressed={false}>Bold</Button>);
+
+    expect(button.getAttribute('aria-pressed')).toBe('false');
+  });
+
+  it('is no toggle without it', () => {
+    render(<Button>Save</Button>);
+
+    expect(screen.getByRole('button', { name: 'Save' }).hasAttribute('aria-pressed')).toBe(false);
+  });
+
+  it('gives a link no aria-pressed: a link is not a toggle', () => {
+    render(
+      <Button href="/docs" pressed>
+        Docs
+      </Button>,
+    );
+
+    expect(screen.getByRole('link', { name: 'Docs' }).hasAttribute('aria-pressed')).toBe(false);
+  });
+
+  it('reaches IconButton: a toggle without a label still says it is on', () => {
+    render(<IconButton icon={<svg />} label="Bold" pressed />);
+
+    expect(screen.getByRole('button', { name: 'Bold', pressed: true })).toBeTruthy();
   });
 });
 
