@@ -74,6 +74,43 @@ export interface KitMessages {
   linkOpensNewTab: string;
   /** "+N" of a tag list or an avatar stack: what readers hear. */
   more(count: number): string;
+
+  // RTE placeHolders
+  descriptionPlaceholder: string;
+  commentPlaceholder: string;
+  pagePlaceholder: string;
+  heading1Placeholder: string;
+  heading2Placeholder: string;
+  heading3Placeholder: string;
+  todoPlaceholder: string;
+  listPlaceholder: string;
+  quotePlaceholder: string;
+
+  /** RTE link card (RTE 2 §07): its name for readers, the actions, the address field and its error. */
+  linkCard: string;
+  linkOpen: string;
+  linkEdit: string;
+  linkRemove: string;
+  linkAddress: string;
+  linkAddressPlaceholder: string;
+  linkApply: string;
+  linkNotAllowed: string;
+
+  bubbleMenuBold: string;
+  bubbleMenuItalic: string;
+  bubbleMenuStrike: string;
+  bubbleMenuCode: string;
+  bubbleMenuLink: string;
+  bubbleMenuTurnIntoTooltip: string;
+  bubbleMenuTurnIntoText: string;
+  bubbleMenuTurnIntoHeading1: string;
+  bubbleMenuTurnIntoHeading2: string;
+  bubbleMenuTurnIntoHeading3: string;
+  bubbleMenuTurnIntoBulletedList: string;
+  bubbleMenuTurnIntoNumberedList: string;
+  bubbleMenuTurnIntoTaskList: string;
+  bubbleMenuTurnIntoCodeBlock: string;
+  bubbleMenuTurnIntoQuote: string;
 }
 
 export const DEFAULT_MESSAGES: KitMessages = {
@@ -127,6 +164,42 @@ export const DEFAULT_MESSAGES: KitMessages = {
   menuFilter: 'Filter',
   menuFilterEmpty: 'Nothing found',
   more: (count) => `${count} more`,
+
+  // placeHolder
+  pagePlaceholder: 'Start writing, or press / for blocks',
+  descriptionPlaceholder: 'Add a description…',
+  commentPlaceholder: 'Write a comment…',
+  heading1Placeholder: 'Heading 1',
+  heading2Placeholder: 'Heading 2',
+  heading3Placeholder: 'Heading 3',
+  todoPlaceholder: 'To-do',
+  listPlaceholder: 'List',
+  quotePlaceholder: 'Quote',
+
+  linkCard: 'Link',
+  linkOpen: 'Open link',
+  linkEdit: 'Edit link',
+  linkRemove: 'Remove link',
+  linkAddress: 'Link address',
+  linkAddressPlaceholder: 'Paste a link or type an address',
+  linkApply: 'Apply',
+  linkNotAllowed: 'Only http, https and mailto links are allowed',
+
+  bubbleMenuBold: 'Bold',
+  bubbleMenuItalic: 'Italic',
+  bubbleMenuStrike: 'Strike',
+  bubbleMenuCode: 'Code',
+  bubbleMenuLink: 'Link',
+  bubbleMenuTurnIntoTooltip: 'Turn into',
+  bubbleMenuTurnIntoBulletedList: 'Bulleted list',
+  bubbleMenuTurnIntoHeading1: 'Heading 1',
+  bubbleMenuTurnIntoHeading2: 'Heading 2',
+  bubbleMenuTurnIntoHeading3: 'Heading 3',
+  bubbleMenuTurnIntoNumberedList: 'Numbered list',
+  bubbleMenuTurnIntoQuote: 'Quote',
+  bubbleMenuTurnIntoText: 'Text',
+  bubbleMenuTurnIntoCodeBlock: 'Code block',
+  bubbleMenuTurnIntoTaskList: 'Task list'
 };
 
 export const MessagesContext = createContext<KitMessages>(DEFAULT_MESSAGES);

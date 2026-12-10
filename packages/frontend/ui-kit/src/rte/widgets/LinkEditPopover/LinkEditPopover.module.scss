@@ -1,0 +1,11 @@
+.popoverContent {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+// Takes the rest of the row; a long address scrolls in the field, the card does not grow (RTE 2 §07)
+.grow {
+  flex: 1;
+  min-width: 0;
+}

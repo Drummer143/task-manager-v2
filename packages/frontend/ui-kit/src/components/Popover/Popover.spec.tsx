@@ -309,3 +309,170 @@ describe('Popover · closing', () => {
     await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Share “Q3 board”' })).toBeNull());
   });
 });
+
+// A popover by a link in the text: no trigger, opened by the caller; focus stays in the text.
+const LinkCard = ({
+  autoFocus = false,
+  keepOpenInText = false,
+  onOpenChange,
+}: {
+  autoFocus?: boolean;
+  keepOpenInText?: boolean;
+  onOpenChange?: (open: boolean) => void;
+}) => {
+  const textRef = useRef<HTMLDivElement | null>(null);
+  const linkRef = useRef<HTMLAnchorElement | null>(null);
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <div ref={textRef} contentEditable suppressContentEditableWarning data-testid="text">
+        Read{' '}
+        <a ref={linkRef} href="#spec">
+          the spec
+        </a>{' '}
+        first.
+      </div>
+      <Button onClick={() => setOpen(true)}>Show link</Button>
+      <Popover
+        aria-label="Link"
+        open={open}
+        onOpenChange={(next) => {
+          setOpen(next);
+          onOpenChange?.(next);
+        }}
+        anchor={() => linkRef.current}
+        keepOpenWithin={keepOpenInText ? () => textRef.current : undefined}
+        autoFocus={autoFocus}
+      >
+        <Button>Edit</Button>
+      </Popover>
+    </>
+  );
+};
+
+describe('Popover · anchored', () => {
+  it('opens by an anchor with no trigger and leaves focus where it was', async () => {
+    render(<LinkCard />);
+    const text = screen.getByTestId('text');
+    act(() => text.focus());
+
+    act(() => {
+      screen.getByRole('button', { name: 'Show link' }).click();
+      text.focus();
+    });
+
+    await screen.findByRole('dialog', { name: 'Link' });
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    expect(document.activeElement).toBe(text);
+  });
+
+  it('moves focus in with autoFocus, as a triggered one does', async () => {
+    render(<LinkCard autoFocus />);
+
+    act(() => screen.getByRole('button', { name: 'Show link' }).click());
+
+    const content = await screen.findByRole('dialog', { name: 'Link' });
+    await waitFor(() => expect(content.contains(document.activeElement)).toBe(true));
+  });
+
+  it('stays open on a click on its anchor, closes on a click elsewhere', async () => {
+    const onOpenChange = vi.fn();
+    render(<LinkCard onOpenChange={onOpenChange} />);
+
+    act(() => screen.getByRole('button', { name: 'Show link' }).click());
+    await screen.findByRole('dialog', { name: 'Link' });
+    // Zag starts listening for outside clicks a frame and a tick after opening
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    await new Promise((resolve) => setTimeout(resolve));
+
+    fireEvent.pointerDown(screen.getByRole('link', { name: 'the spec' }), { pointerType: 'mouse', button: 0 });
+    fireEvent.click(screen.getByRole('link', { name: 'the spec' }));
+    // Zag decides on the next frame
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    expect(dialog()).not.toBeNull();
+    expect(onOpenChange).not.toHaveBeenCalledWith(false);
+
+    fireEvent.pointerDown(document.body, { pointerType: 'mouse', button: 0 });
+    fireEvent.click(document.body);
+    await waitFor(() => expect(dialog()).toBeNull());
+    expect(onOpenChange).toHaveBeenLastCalledWith(false);
+  });
+
+  it('stays open on a click within keepOpenWithin: the caller decides by its caret', async () => {
+    const onOpenChange = vi.fn();
+    render(<LinkCard keepOpenInText onOpenChange={onOpenChange} />);
+
+    act(() => screen.getByRole('button', { name: 'Show link' }).click());
+    await screen.findByRole('dialog', { name: 'Link' });
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    await new Promise((resolve) => setTimeout(resolve));
+
+    fireEvent.pointerDown(screen.getByTestId('text'), { pointerType: 'mouse', button: 0 });
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    expect(dialog()).not.toBeNull();
+
+    fireEvent.pointerDown(document.body, { pointerType: 'mouse', button: 0 });
+    await waitFor(() => expect(dialog()).toBeNull());
+    expect(onOpenChange).toHaveBeenLastCalledWith(false);
+  });
+
+  it('keeps following the anchor it has now — not the one it opened by', async () => {
+    const first = document.createElement('a');
+    const second = document.createElement('a');
+    document.body.append(first, second);
+    onTestFinished(() => second.remove());
+    const asked = vi.spyOn(first, 'getBoundingClientRect');
+    const { rerender } = render(
+      <Popover aria-label="Link" open anchor={() => first} autoFocus={false}>
+        Card
+      </Popover>,
+    );
+    await screen.findByRole('dialog', { name: 'Link' });
+
+    // The editor draws the link anew: another element, the old one gone
+    rerender(
+      <Popover aria-label="Link" open anchor={() => second} autoFocus={false}>
+        Card
+      </Popover>,
+    );
+    first.remove();
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    asked.mockClear();
+    const now = vi.spyOn(second, 'getBoundingClientRect');
+
+    // Zag's own follow-up: the window resizes
+    act(() => window.dispatchEvent(new Event('resize')));
+    await waitFor(() => expect(now).toHaveBeenCalled());
+    expect(asked).not.toHaveBeenCalled();
+  });
+
+  it('closes when its anchor scrolls out of view', async () => {
+    const observed: Element[] = [];
+    let report: ((entries: Array<{ isIntersecting: boolean }>) => void) | undefined;
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        constructor(callback: typeof report) {
+          report = callback;
+        }
+        observe = (element: Element) => observed.push(element);
+        disconnect = () => undefined;
+      },
+    );
+    onTestFinished(() => {
+      vi.unstubAllGlobals();
+    });
+    render(<LinkCard />);
+
+    act(() => screen.getByRole('button', { name: 'Show link' }).click());
+    await screen.findByRole('dialog', { name: 'Link' });
+    expect(observed).toContain(screen.getByRole('link', { name: 'the spec' }));
+
+    act(() => report?.([{ isIntersecting: false }]));
+
+    await waitFor(() => expect(dialog()).toBeNull());
+  });
+});

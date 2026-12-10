@@ -21,6 +21,12 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
   tooltipPlacement?: TooltipPlacement;
   /** Why the button is disabled; shown in a tooltip and readable from the keyboard. */
   disabledReason?: string;
+  /**
+   * A toggle (Bold in the editor's bubble): `aria-pressed`, and while true the
+   * pressed look — the same fill as a held press or an open menu's trigger.
+   * Omit it for an ordinary button; `false` is a toggle that is off.
+   */
+  pressed?: boolean;
 
   /** If present, renders a link (LinkBase) instead of a <button>. */
   href?: string;
@@ -45,6 +51,7 @@ export const Button: React.FC<ButtonProps> = ({
   loading = false,
   disabled = false,
   disabledReason,
+  pressed,
   tooltip,
   tooltipPlacement,
   children,
@@ -107,6 +114,8 @@ export const Button: React.FC<ButtonProps> = ({
     className: cx(styles.button, styles[size], styles[variant], iconOnly && styles.iconOnly, className),
     'aria-busy': loading || undefined,
     'aria-disabled': disabled || undefined,
+    // A link is not a toggle: aria-pressed belongs to buttons only
+    'aria-pressed': href ? undefined : pressed,
     onClick: handleClick,
     children: (
       <>

@@ -15,7 +15,6 @@
   font-family: var(--font-ui);
   white-space: nowrap;
 
-
   // aria-disabled, not :disabled — the kit never sets the native attribute (spec 10).
   &[aria-disabled='true'] {
     opacity: var(--disabled-opacity);
@@ -45,7 +44,8 @@
       }
 
       &:active,
-      &[aria-expanded='true'] {
+      &[aria-expanded='true'],
+      &[aria-pressed='true'] {
         border-color: var(--border-accent-strong);
         background-color: var(--bg-accent-active);
       }
@@ -63,7 +63,8 @@
       }
 
       &:active,
-      &[aria-expanded='true'] {
+      &[aria-expanded='true'],
+      &[aria-pressed='true'] {
         background-color: var(--bg-active);
       }
     }
@@ -80,7 +81,8 @@
       }
 
       &:active,
-      &[aria-expanded='true'] {
+      &[aria-expanded='true'],
+      &[aria-pressed='true'] {
         background-color: var(--bg-active);
       }
     }
@@ -97,7 +99,8 @@
       }
 
       &:active,
-      &[aria-expanded='true'] {
+      &[aria-expanded='true'],
+      &[aria-pressed='true'] {
         background-color: var(--bg-danger-active);
       }
     }

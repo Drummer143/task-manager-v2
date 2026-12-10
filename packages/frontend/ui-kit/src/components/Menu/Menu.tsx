@@ -18,6 +18,12 @@ export interface MenuProps {
   /** The menu's name; by default the trigger names it. */
   'aria-label'?: string;
   className?: string;
+  /**
+   * Where the list mounts; default — body. A menu inside another floating
+   * panel (the editor's bubble) mounts in it: focus in the list then counts as
+   * focus in that panel, and the panel does not hide. Submenus still go to body.
+   */
+  container?: () => HTMLElement | null;
 }
 
 /**
@@ -26,7 +32,15 @@ export interface MenuProps {
  * Esc / Tab / click outside. Ours — the look, the item types, async items and
  * item hotkeys while open. Choosing closes it in the same frame as the action.
  */
-export const Menu: React.FC<MenuProps> = ({ items, trigger, side = 'bottom', align = 'start', className, ...options }) => {
+export const Menu: React.FC<MenuProps> = ({
+  items,
+  trigger,
+  side = 'bottom',
+  align = 'start',
+  className,
+  container,
+  ...options
+}) => {
   const { api, level, close } = useMenuRoot({ ...options, items, placement: `${side}-${align}` });
 
   useCloseWhenDetached(api.open, () => document.getElementById(api.getTriggerProps().id as string), close);
@@ -38,7 +52,7 @@ export const Menu: React.FC<MenuProps> = ({ items, trigger, side = 'bottom', ali
   return (
     <>
       {triggerElement}
-      <MenuPanel level={level} items={items} className={className} />
+      <MenuPanel container={container} level={level} items={items} className={className} />
     </>
   );
 };
