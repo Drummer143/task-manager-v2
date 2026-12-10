@@ -91,13 +91,15 @@ const isTyping = (event: React.KeyboardEvent) =>
 
 /** Hotkeys of this level's items, while it is open (spec 09); not while typing into a filter. */
 const itemForKeys = (items: MenuItem[], event: React.KeyboardEvent) =>
-  isEditable(event.target) ? undefined : items.find(
-    (item): item is MenuActionItem | MenuCheckboxItem =>
-      (item.type === 'action' || item.type === 'checkbox') &&
-      item.keys !== undefined &&
-      item.disabledReason === undefined &&
-      matchKeys(item.keys, event.nativeEvent),
-  );
+  isEditable(event.target)
+    ? undefined
+    : items.find(
+        (item): item is MenuActionItem | MenuCheckboxItem =>
+          (item.type === 'action' || item.type === 'checkbox') &&
+          item.keys !== undefined &&
+          item.disabledReason === undefined &&
+          matchKeys(item.keys, event.nativeEvent),
+      );
 
 const Slot: React.FC<{ children?: React.ReactNode }> = ({ children }) => (
   <span className={styles.slot} aria-hidden="true">
@@ -105,7 +107,11 @@ const Slot: React.FC<{ children?: React.ReactNode }> = ({ children }) => (
   </span>
 );
 
-const ActionRow: React.FC<{ item: MenuActionItem; level: MenuLevelContext; slot: boolean }> = ({ item, level, slot }) => {
+const ActionRow: React.FC<{ item: MenuActionItem; level: MenuLevelContext; slot: boolean }> = ({
+  item,
+  level,
+  slot,
+}) => {
   const messages = useMessages();
   const { busy, error } = level.asyncState(item.id);
   // The press is ignored at once; the spinner waits its delay (spec 02).
@@ -164,7 +170,11 @@ const CheckboxRow: React.FC<{ item: MenuCheckboxItem; level: MenuLevelContext }>
   });
 
   return (
-    <div {...props} className={styles.item} {...(disabled ? tooltipProps({ reason: item.disabledReason as string }) : undefined)}>
+    <div
+      {...props}
+      className={styles.item}
+      {...(disabled ? tooltipProps({ reason: item.disabledReason as string }) : undefined)}
+    >
       <Slot>{item.checked && <CheckIcon className={styles.check} />}</Slot>
       <span className={styles.text}>
         <span className={styles.label}>{item.label}</span>
@@ -177,7 +187,11 @@ const CheckboxRow: React.FC<{ item: MenuCheckboxItem; level: MenuLevelContext }>
 /** The keys an input needs for itself: Zag would take them for the list (Space chooses, Home/End jump). */
 const FIELD_KEYS = new Set([' ', 'Home', 'End', 'ArrowLeft', 'ArrowRight']);
 
-const RadioGroup: React.FC<{ item: MenuRadioGroupItem; level: MenuLevelContext; slot: boolean }> = ({ item, level, slot }) => {
+const RadioGroup: React.FC<{ item: MenuRadioGroupItem; level: MenuLevelContext; slot: boolean }> = ({
+  item,
+  level,
+  slot,
+}) => {
   const messages = useMessages();
   const groupId = `${useId()}-group`;
   const trailing = hasOwnSigns(item);
@@ -264,10 +278,20 @@ const RadioGroup: React.FC<{ item: MenuRadioGroupItem; level: MenuLevelContext; 
   );
 };
 
-const SubmenuRow: React.FC<{ item: MenuSubmenuItem; level: MenuLevelContext; slot: boolean }> = ({ item, level, slot }) => {
+const SubmenuRow: React.FC<{ item: MenuSubmenuItem; level: MenuLevelContext; slot: boolean }> = ({
+  item,
+  level,
+  slot,
+}) => {
   const service = useMachine(menu.machine, {
     id: useId(),
-    positioning: { placement: 'right-start', gutter: 0, overflowPadding: raw['overlay-margin'], flip: true, slide: true },
+    positioning: {
+      placement: 'right-start',
+      gutter: 0,
+      overflowPadding: raw['overlay-margin'],
+      flip: true,
+      slide: true,
+    },
     onSelect: ({ value }) => {
       const action = item.items.find((child): child is MenuActionItem => child.type === 'action' && child.id === value);
 
@@ -359,11 +383,13 @@ const Group: React.FC<{ section: Section; level: MenuLevelContext; slot: boolean
 };
 
 /** One level of the menu in its portal: positioned, on the default surface, marked as a layer. */
-export const MenuPanel: React.FC<{ level: MenuLevelContext; items: MenuItem[]; className?: string }> = ({
-  level,
-  items,
-  className,
-}) => {
+export const MenuPanel: React.FC<{
+  level: MenuLevelContext;
+  items: MenuItem[];
+  className?: string;
+  /** Where the portal goes (Menu's `container`); body when it gives nothing. */
+  container?: () => HTMLElement | null;
+}> = ({ level, items, className, container = () => document.body }) => {
   const contentRef = useRef<HTMLDivElement | null>(null);
   const mounted = usePresence(level.api.open, contentRef);
   const positioner = level.api.getPositionerProps();
@@ -417,6 +443,6 @@ export const MenuPanel: React.FC<{ level: MenuLevelContext; items: MenuItem[]; c
         </div>
       </Surface>
     </div>,
-    document.body,
+    container() || document.body,
   );
 };

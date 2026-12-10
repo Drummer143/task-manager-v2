@@ -95,6 +95,22 @@ export interface KitMessages {
   linkAddressPlaceholder: string;
   linkApply: string;
   linkNotAllowed: string;
+
+  bubbleMenuBold: string;
+  bubbleMenuItalic: string;
+  bubbleMenuStrike: string;
+  bubbleMenuCode: string;
+  bubbleMenuLink: string;
+  bubbleMenuTurnIntoTooltip: string;
+  bubbleMenuTurnIntoText: string;
+  bubbleMenuTurnIntoHeading1: string;
+  bubbleMenuTurnIntoHeading2: string;
+  bubbleMenuTurnIntoHeading3: string;
+  bubbleMenuTurnIntoBulletedList: string;
+  bubbleMenuTurnIntoNumberedList: string;
+  bubbleMenuTurnIntoTaskList: string;
+  bubbleMenuTurnIntoCodeBlock: string;
+  bubbleMenuTurnIntoQuote: string;
 }
 
 export const DEFAULT_MESSAGES: KitMessages = {
@@ -168,6 +184,22 @@ export const DEFAULT_MESSAGES: KitMessages = {
   linkAddressPlaceholder: 'Paste a link or type an address',
   linkApply: 'Apply',
   linkNotAllowed: 'Only http, https and mailto links are allowed',
+
+  bubbleMenuBold: 'Bold',
+  bubbleMenuItalic: 'Italic',
+  bubbleMenuStrike: 'Strike',
+  bubbleMenuCode: 'Code',
+  bubbleMenuLink: 'Link',
+  bubbleMenuTurnIntoTooltip: 'Turn into',
+  bubbleMenuTurnIntoBulletedList: 'Bulleted list',
+  bubbleMenuTurnIntoHeading1: 'Heading 1',
+  bubbleMenuTurnIntoHeading2: 'Heading 2',
+  bubbleMenuTurnIntoHeading3: 'Heading 3',
+  bubbleMenuTurnIntoNumberedList: 'Numbered list',
+  bubbleMenuTurnIntoQuote: 'Quote',
+  bubbleMenuTurnIntoText: 'Text',
+  bubbleMenuTurnIntoCodeBlock: 'Code block',
+  bubbleMenuTurnIntoTaskList: 'Task list'
 };
 
 export const MessagesContext = createContext<KitMessages>(DEFAULT_MESSAGES);

@@ -5,6 +5,7 @@ import { RTEContext } from './types';
 import { getExtensions } from './getExtensions';
 import { useMessages } from '../messages';
 import { LinkEditPopover } from './widgets/LinkEditPopover';
+import BubbleMenu from './widgets/BubbleMenu/BubbleMenu';
 
 interface RTEEditorProps {
   content?: Content;
@@ -32,6 +33,8 @@ const RTEEditor: React.FC<RTEEditorProps> = ({ context = 'page', content }) => {
       <EditorContent editor={editor} />
 
       <LinkEditPopover editor={editor} />
+
+      <BubbleMenu editor={editor} context={context} />
     </>
   );
 };

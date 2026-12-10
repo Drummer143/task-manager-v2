@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { Menu } from './Menu';
 import type { MenuItem } from './types';
 import { Button } from '../Button';
@@ -31,7 +31,9 @@ const item = (name: string | RegExp) => {
 };
 const key = (k: string, init: KeyboardEventInit = {}) =>
   act(() => {
-    screen.getByRole('menu').dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true, ...init }));
+    screen
+      .getByRole('menu')
+      .dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true, ...init }));
   });
 
 /** A real press: Zag takes a click on an item only after a pointerdown on it (no click-through from the trigger). */
@@ -61,13 +63,72 @@ describe('Menu · opening', () => {
   });
 
   it('is on the default surface, in a portal, marked as a layer', async () => {
-    const { container } = render(<Menu items={[{ type: 'action', id: 'a', label: 'Status' }]} trigger={<Button>Actions</Button>} />);
+    const { container } = render(
+      <Menu items={[{ type: 'action', id: 'a', label: 'Status' }]} trigger={<Button>Actions</Button>} />,
+    );
 
     const content = await open();
 
     expect(container.contains(content)).toBe(false);
     expect(content.getAttribute('data-surface')).toBe('default');
     expect(content.parentElement?.hasAttribute('data-layer')).toBe(true);
+  });
+});
+
+describe('Menu · container', () => {
+  it('mounts the list in the given element instead of body', async () => {
+    const panel = document.createElement('div');
+    document.body.append(panel);
+    onTestFinished(() => panel.remove());
+
+    render(
+      <Menu
+        items={[{ type: 'action', id: 'a', label: 'Status' }]}
+        trigger={<Button>Actions</Button>}
+        container={() => panel}
+      />,
+    );
+
+    const content = await open();
+
+    expect(panel.contains(content)).toBe(true);
+    expect(content.parentElement?.parentElement).toBe(panel);
+  });
+
+  it('falls back to body while the element is not there yet', async () => {
+    const { container } = render(
+      <Menu
+        items={[{ type: 'action', id: 'a', label: 'Status' }]}
+        trigger={<Button>Actions</Button>}
+        container={() => null}
+      />,
+    );
+
+    const content = await open();
+
+    expect(container.contains(content)).toBe(false);
+    expect(content.parentElement?.parentElement).toBe(document.body);
+  });
+
+  it('keeps working from inside it: a choice runs and closes the menu', async () => {
+    const panel = document.createElement('div');
+    document.body.append(panel);
+    onTestFinished(() => panel.remove());
+    const onSelect = vi.fn();
+
+    render(
+      <Menu
+        items={[{ type: 'action', id: 'a', label: 'Status', onSelect }]}
+        trigger={<Button>Actions</Button>}
+        container={() => panel}
+      />,
+    );
+
+    await open();
+    choose(item('Status'));
+
+    await waitFor(() => expect(onSelect).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(menu()).toBeNull());
   });
 });
 
@@ -87,14 +148,23 @@ describe('Menu · items', () => {
 
     expect(within(content).getByRole('group', { name: 'Task TM-248' })).toBeTruthy();
     expect(within(content).getAllByRole('separator')).toHaveLength(1);
-    expect(item(/Status/).querySelector('kbd')?.getAttribute('data-variant')).toBe('inline');
+    expect(
+      item(/Status/)
+        .querySelector('kbd')
+        ?.getAttribute('data-variant'),
+    ).toBe('inline');
     expect(item(/Duplicate/).textContent).toContain('Without comments');
     expect(item(/Delete/).classList.contains(styles.danger)).toBe(true);
   });
 
   it('keeps an unavailable item in place, dimmed, with its reason in a tooltip', async () => {
     const onSelect = vi.fn();
-    render(<Menu items={[{ type: 'action', id: 'move', label: 'Move', disabledReason: 'Only the owner', onSelect }]} trigger={<Button>Actions</Button>} />);
+    render(
+      <Menu
+        items={[{ type: 'action', id: 'move', label: 'Move', disabledReason: 'Only the owner', onSelect }]}
+        trigger={<Button>Actions</Button>}
+      />,
+    );
     await open();
 
     choose(item('Move'));
@@ -105,7 +175,9 @@ describe('Menu · items', () => {
   });
 
   it('reserves the icon slot only when something uses it', async () => {
-    const view = render(<Menu items={[{ type: 'action', id: 'a', label: 'Rename' }]} trigger={<Button>Actions</Button>} />);
+    const view = render(
+      <Menu items={[{ type: 'action', id: 'a', label: 'Rename' }]} trigger={<Button>Actions</Button>} />,
+    );
     await open();
     expect(item('Rename').querySelector(`.${styles.slot}`)).toBeNull();
 
@@ -127,7 +199,9 @@ describe('Menu · items', () => {
 describe('Menu · choosing', () => {
   it('runs an action and closes in the same frame', async () => {
     const onSelect = vi.fn();
-    render(<Menu items={[{ type: 'action', id: 'a', label: 'Status', onSelect }]} trigger={<Button>Actions</Button>} />);
+    render(
+      <Menu items={[{ type: 'action', id: 'a', label: 'Status', onSelect }]} trigger={<Button>Actions</Button>} />,
+    );
     await open();
 
     choose(item('Status'));
@@ -165,7 +239,10 @@ describe('Menu · choosing', () => {
     const unregister = useHotkeysStore.getState().registerHotkey(getHotkeyCombinationString(config), config);
     render(
       <KitRoot>
-        <Menu items={[{ type: 'action', id: 'status', label: 'Status', keys: 's', onSelect: menuStatus }]} trigger={<Button>Actions</Button>} />
+        <Menu
+          items={[{ type: 'action', id: 'status', label: 'Status', keys: 's', onSelect: menuStatus }]}
+          trigger={<Button>Actions</Button>}
+        />
       </KitRoot>,
     );
     await open();
@@ -265,7 +342,10 @@ describe('Menu · async items', () => {
     );
     render(
       <KitRoot messages={{ menuRetryHint: 'Enter — ещё раз' }}>
-        <Menu items={[{ type: 'action', id: 'link', label: 'Create guest link', icon, onSelect }]} trigger={<Button>Actions</Button>} />
+        <Menu
+          items={[{ type: 'action', id: 'link', label: 'Create guest link', icon, onSelect }]}
+          trigger={<Button>Actions</Button>}
+        />
       </KitRoot>,
     );
     await open();
@@ -379,7 +459,10 @@ describe('Menu · links', () => {
   it('renders a link item as a link through the router adapter', async () => {
     render(
       <KitRoot router={{ navigate: vi.fn(), useHref: (href) => `/app${href}` }}>
-        <Menu items={[{ type: 'action', id: 'open', label: 'Open board', href: '/board' }]} trigger={<Button>Actions</Button>} />
+        <Menu
+          items={[{ type: 'action', id: 'open', label: 'Open board', href: '/board' }]}
+          trigger={<Button>Actions</Button>}
+        />
       </KitRoot>,
     );
     await open();
