@@ -1,7 +1,4 @@
-Explanation of nested Options in Update DTOs
+# sql_models
 
-| JSON Input       | Rust Value        | Database Action                                                    |
-| ---------------- | ----------------- | ------------------------------------------------------------------ |
-| {}               | None              | Field is missing. Column is ignored and remains unmodified.        |
-| {"field": null}  | Some(None)        | Explicit null provided. Database value is cleared (set to `NULL`). |
-| {"field": "val"} | Some(Some("val")) | Non-null value provided. Database value is updated to `val`.       |
+Models of the shared database's tables, used by both Rust services. Its Nx project is `sql`. The
+schema itself is in `apps/main_service/migrations`.

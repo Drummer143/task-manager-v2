@@ -1,7 +1,8 @@
-Explanation of nested Options in Update DTOs
+# utils
 
-| JSON Input       | Rust Value        | Database Action                                                    |
-| ---------------- | ----------------- | ------------------------------------------------------------------ |
-| {}               | None              | Field is missing. Column is ignored and remains unmodified.        |
-| {"field": null}  | Some(None)        | Explicit null provided. Database value is cleared (set to `NULL`). |
-| {"field": "val"} | Some(Some("val")) | Non-null value provided. Database value is updated to `val`.       |
+Shared by the Rust services. Its Nx project is `backend-utils`.
+
+- `auth_middleware`: checks users' access tokens against authentik's keys
+- `service_auth`: the guard of `/internal/*`, a shared secret separate from user tokens
+- `types`: JWKS and the contract of `POST /internal/assets/access`
+- `shutdown_signal`, `swagger`
